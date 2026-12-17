@@ -5,10 +5,10 @@ namespace {
 using namespace testing;
 
 void testParser() {
-    const auto result = launch("ls \"two words\" 'x y' \"\"\ncd /\nexit\n");
+    writeFixture(folder / "spaces.zip", {{"two words.txt", "hello\n"}});
+    const auto result = launch("rev \"two words.txt\"\ncd /\nexit\n", "--vfs build/test-data/spaces.zip");
     succeeded(result);
-    contains(result, "ls [two words] [x y] []");
-    contains(result, "cd [/]");
+    contains(result, "olleh");
     contains(result, "@");
 }
 
@@ -18,13 +18,13 @@ void testErrors() {
 
 void testStartup() {
     writeFixture(folder / "sample.zip", {});
-    save(folder / "start.txt", "unknown\nls \"next line\"\nexit\n");
+    save(folder / "start.txt", "unknown\nls /\nexit\n");
     const auto result = launch("", "--vfs build/test-data/sample.zip --script build/test-data/start.txt");
     succeeded(result);
     contains(result, "vfs=build/test-data/sample.zip");
     contains(result, "script=build/test-data/start.txt");
     contains(result, "Error: Unknown command");
-    contains(result, "ls [next line]");
+    contains(result, "ls /");
 }
 
 void testInvalidOptions() {
@@ -53,6 +53,24 @@ void testBadZip() {
     failed(launch("", "--vfs build/test-data/bad.zip"));
 }
 
+void testNavigationAndText() {
+    writeFixture(folder / "data.zip", {
+        {"a/b/notes.txt", "one\ntwo\nthree\n"}, {"a/b/utf8.txt", "Привет\n"}, {".hidden", "hidden"}
+    }, Compression::Deflated);
+    const auto result = launch(
+        "ls -a /\ncd /a/b\npwd\nrev notes.txt\nrev utf8.txt\ntail -n 2 notes.txt\nexit\n",
+        "--vfs build/test-data/data.zip");
+    succeeded(result);
+    for (const auto* value : {".hidden", "/a/b", "eno", "тевирП", "two\nthree"}) {
+        contains(result, value);
+    }
+    absent(result, "Error:");
+}
+
+void testTextErrors() {
+    errors(launch("rev /missing\ntail -n x /missing\ncd /bad\nexit\n"), three);
+}
+
 }
 
 int main() {
@@ -64,6 +82,8 @@ int main() {
         testing::run(testInvalidOptions, "invalid options");
         testing::run(testArchives, "archives");
         testing::run(testBadZip, "bad ZIP");
+        testing::run(testNavigationAndText, "navigation and text");
+        testing::run(testTextErrors, "text errors");
         return EXIT_SUCCESS;
     } catch (const std::exception& error) {
         std::cerr << "FAIL: " << error.what() << '\n';

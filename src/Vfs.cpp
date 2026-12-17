@@ -88,3 +88,15 @@ void Vfs::info() const {
         std::cout << '\n';
     }
 }
+
+std::vector<std::string> Vfs::list(const std::string& path, bool hidden) const {
+    if (!get(path).directory) return {basename(path)};
+    std::vector<std::string> result;
+    for (const auto& [name, entry] : entries) {
+        if (name == path || parent(name) != path) continue;
+        const auto label = basename(name);
+        if (!hidden && label.starts_with('.')) continue;
+        result.push_back(label + (entry.directory ? "/" : ""));
+    }
+    return result;
+}

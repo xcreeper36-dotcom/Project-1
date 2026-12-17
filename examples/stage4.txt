@@ -1,0 +1,18 @@
+ls
+ls -a /
+cd /home/student/docs
+pwd
+ls .
+rev notes.txt
+rev utf8.txt
+tail notes.txt
+tail -n 2 notes.txt
+tail -n 0 notes.txt
+cd ..
+ls
+cd /missing
+cd /root.txt
+rev /missing
+tail -n nope /root.txt
+ls too many args
+exit

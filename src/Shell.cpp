@@ -12,7 +12,6 @@
 
 namespace {
 constexpr std::size_t commandSize = 1;
-constexpr std::size_t singleArgument = 2;
 constexpr std::size_t hostCapacity = 256;
 
 std::string environment(const char* primary, const char* secondary) {
@@ -43,19 +42,8 @@ std::string hostname() {
 Shell::Shell(const std::string& archive) : identity(username() + "@" + hostname()) {
     vfs.load(archive);
 }
-std::string Shell::prompt() const { return identity + ":/$ "; }
+std::string Shell::prompt() const { return identity + ":" + cwd + "$ "; }
 bool Shell::active() const { return running; }
-
-void Shell::stub(const Args& args) const {
-    if (args.front() == "cd" && args.size() > singleArgument) {
-        throw std::runtime_error("cd: expected at most one path");
-    }
-    std::cout << args.front();
-    for (std::size_t i = commandSize; i < args.size(); ++i) {
-        std::cout << " [" << args[i] << "]";
-    }
-    std::cout << '\n';
-}
 
 void Shell::execute(const Args& args) {
     if (args.empty()) return;
@@ -65,10 +53,8 @@ void Shell::execute(const Args& args) {
     } else if (args.front() == "vfs-info") {
         if (args.size() != commandSize) throw std::runtime_error("vfs-info: unexpected argument");
         vfs.info();
-    } else if (args.front() == "ls" || args.front() == "cd") {
-        stub(args);
     } else {
-        throw std::runtime_error("Unknown command: " + args.front());
+        fileCommand(args);
     }
 }
 

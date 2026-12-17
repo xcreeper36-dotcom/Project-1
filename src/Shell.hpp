@@ -7,8 +7,9 @@ class Shell {
     std::string identity;
     Vfs vfs;
     bool running = true;
+    std::string cwd = "/";
+    void fileCommand(const Args& args);
     void execute(const Args& args);
-    void stub(const Args& args) const;
 public:
     explicit Shell(const std::string& archive = {});
     std::string prompt() const;

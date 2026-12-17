@@ -21,4 +21,5 @@ public:
     void info() const;
     const Entry& get(const std::string& path) const;
     bool exists(const std::string& path) const;
+    std::vector<std::string> list(const std::string& path, bool hidden) const;
 };
