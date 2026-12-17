@@ -1,0 +1,6 @@
+ls "file with spaces"
+unknown
+cd "two words"
+ls "unclosed
+ls /
+exit

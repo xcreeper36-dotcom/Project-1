@@ -12,5 +12,6 @@ public:
     std::string prompt() const;
     bool active() const;
     void handle(const std::string& line);
+    void startup(const std::string& path);
     void repl(std::istream& input);
 };

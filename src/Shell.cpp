@@ -1,6 +1,7 @@
 #include "Shell.hpp"
 #include <cstdlib>
 #include <iostream>
+#include <fstream>
 #include <stdexcept>
 #ifdef _WIN32
 #include <windows.h>
@@ -79,6 +80,17 @@ void Shell::repl(std::istream& input) {
     while (active()) {
         std::cout << prompt() << std::flush;
         if (!std::getline(input, line)) break;
+        handle(line);
+    }
+}
+
+void Shell::startup(const std::string& path) {
+    if (path.empty()) return;
+    std::ifstream script(path);
+    if (!script) throw std::runtime_error("Cannot open startup script: " + path);
+    std::string line;
+    while (active() && std::getline(script, line)) {
+        std::cout << prompt() << line << '\n';
         handle(line);
     }
 }
