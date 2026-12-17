@@ -1,0 +1,7 @@
+vfs-info
+ls "two words.txt"
+cd /
+bad
+vfs-info extra
+ls "unclosed
+exit

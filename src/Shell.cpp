@@ -40,7 +40,9 @@ std::string hostname() {
 }
 }
 
-Shell::Shell() : identity(username() + "@" + hostname()) {}
+Shell::Shell(const std::string& archive) : identity(username() + "@" + hostname()) {
+    vfs.load(archive);
+}
 std::string Shell::prompt() const { return identity + ":/$ "; }
 bool Shell::active() const { return running; }
 
@@ -60,6 +62,9 @@ void Shell::execute(const Args& args) {
     if (args.front() == "exit") {
         if (args.size() != commandSize) throw std::runtime_error("exit: unexpected argument");
         running = false;
+    } else if (args.front() == "vfs-info") {
+        if (args.size() != commandSize) throw std::runtime_error("vfs-info: unexpected argument");
+        vfs.info();
     } else if (args.front() == "ls" || args.front() == "cd") {
         stub(args);
     } else {

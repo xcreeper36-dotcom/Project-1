@@ -7,7 +7,7 @@ int main(int argc, char** argv) {
     try {
         const auto config = Config::read(argc, argv);
         config.print();
-        Shell shell;
+        Shell shell(config.vfs);
         shell.startup(config.script);
         shell.repl(std::cin);
         return EXIT_SUCCESS;
