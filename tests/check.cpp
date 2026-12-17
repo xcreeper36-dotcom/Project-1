@@ -71,6 +71,28 @@ void testTextErrors() {
     errors(launch("rev /missing\ntail -n x /missing\ncd /bad\nexit\n"), three);
 }
 
+void testInMemoryOnly() {
+    writeFixture(folder / "data.zip", {{"a/file.txt", "hello"}});
+    const auto before = load(folder / "data.zip");
+    const auto result = launch(
+        "mkdir -p \"new dir\"/child\ncd \"new dir\"/child\npwd\ncd /\n"
+        "rm /a/file.txt\nrm -r /a\nvfs-info\nexit\n", "--vfs build/test-data/data.zip");
+    succeeded(result);
+    contains(result, "dir /new dir/child");
+    absent(result, "file /a/file.txt");
+    absent(result, "Error:");
+    require(load(folder / "data.zip") == before, "ZIP must stay unchanged");
+    const auto fresh = launch("vfs-info\nexit\n", "--vfs build/test-data/data.zip");
+    succeeded(fresh);
+    contains(fresh, "file /a/file.txt");
+    absent(fresh, "/new dir");
+}
+
+void testInvalidMutations() {
+    errors(launch("mkdir /a\nmkdir /a\nrm /a\ncd /a\nrm -r /a\n"
+                  "cd /\nrm -rf /\nrm -f /missing\nrm -r /a\nexit\n"), four);
+}
+
 }
 
 int main() {
@@ -84,6 +106,8 @@ int main() {
         testing::run(testBadZip, "bad ZIP");
         testing::run(testNavigationAndText, "navigation and text");
         testing::run(testTextErrors, "text errors");
+        testing::run(testInMemoryOnly, "in-memory mutations");
+        testing::run(testInvalidMutations, "invalid mutations");
         return EXIT_SUCCESS;
     } catch (const std::exception& error) {
         std::cerr << "FAIL: " << error.what() << '\n';

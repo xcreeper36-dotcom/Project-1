@@ -1,0 +1,22 @@
+ls /
+mkdir tmp
+mkdir -p tmp/a/b
+mkdir "folder with spaces"
+ls /
+ls tmp
+cd tmp/a
+pwd
+rm -r /tmp
+cd /
+rm /root.txt
+rm tmp
+rm -r tmp
+rm -f /missing
+rm -rf "folder with spaces"
+ls /
+mkdir
+mkdir /missing/nested
+rm -r /
+rm /missing
+rm -z /root.txt
+exit

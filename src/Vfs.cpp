@@ -100,3 +100,28 @@ std::vector<std::string> Vfs::list(const std::string& path, bool hidden) const {
     }
     return result;
 }
+
+void Vfs::mkdir(const std::string& path, bool parents) {
+    if (parents) {
+        ensureDirectory(path);
+        return;
+    }
+    if (exists(path)) throw std::runtime_error("Path already exists: " + path);
+    if (!get(parent(path)).directory) throw std::runtime_error("Not a directory: " + parent(path));
+    entries.emplace(path, Entry{true, {}});
+}
+
+void Vfs::remove(const std::string& path, const std::string& cwd, bool recursive, bool force) {
+    if (path == "/" || path == cwd || cwd.starts_with(path + "/")) {
+        throw std::runtime_error("Cannot remove root or current directory");
+    }
+    if (!exists(path)) {
+        if (force) return;
+        throw std::runtime_error("No such path: " + path);
+    }
+    if (get(path).directory && !recursive) throw std::runtime_error("rm: directory requires -r");
+    const auto prefix = path + "/";
+    auto it = entries.lower_bound(prefix);
+    while (it != entries.end() && it->first.starts_with(prefix)) it = entries.erase(it);
+    entries.erase(path);
+}

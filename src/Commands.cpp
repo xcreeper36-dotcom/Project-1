@@ -94,5 +94,5 @@ void Shell::fileCommand(const Args& args) {
     else if (name == "pwd") {
         if (args.size() != commandSize) throw std::runtime_error("Usage: pwd");
         std::cout << cwd << '\n';
-    } else throw std::runtime_error("Unknown command: " + name);
+    } else changeVfs(args);
 }

@@ -9,6 +9,7 @@ class Shell {
     bool running = true;
     std::string cwd = "/";
     void fileCommand(const Args& args);
+    void changeVfs(const Args& args);
     void execute(const Args& args);
 public:
     explicit Shell(const std::string& archive = {});
